@@ -632,9 +632,12 @@ body[data-edge="r"] #tl::after{right:0;transform:scaleX(-1)}
 .tcard .tfoot{display:flex;align-items:center;gap:8px;margin-top:4px}
 .tcard .tfoot .btn{min-height:42px}
 .tcard .skip{border:0;background:none;color:var(--muted);font-weight:600;font-size:13px;min-height:42px;padding:0 6px}
-.tdots{display:flex;gap:6px;align-items:center;flex:1}
-.tdots i{width:7px;height:7px;border-radius:999px;background:var(--line);transition:width .45s var(--spring),background-color .45s var(--smooth)}
-.tdots i.d{background:var(--line-strong)}.tdots i.c{width:22px;background:var(--primary)}
+.tdots{display:flex;gap:4px;align-items:center;flex:1;min-width:0}
+.tdots i{flex:none;width:6px;height:6px;border-radius:999px;background:var(--line);transition:width .45s var(--spring),background-color .45s var(--smooth)}
+.tdots i.d{background:var(--line-strong)}.tdots i.c{width:18px;background:var(--primary)}
+.tlist{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.tlist li{position:relative;padding-left:18px;font-size:14px;line-height:1.4}
+.tlist li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:2px;background:var(--primary)}
 .isteps{display:flex;flex-direction:column;gap:8px;margin:4px 0 0;padding:0;list-style:none;counter-reset:s}
 .isteps li{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35;counter-increment:s}
 .isteps li::before{content:counter(s);width:24px;height:24px;border-radius:999px;background:var(--primary-soft);color:var(--on-primary-soft);display:grid;place-items:center;font:600 12px/1 var(--mono);flex:none}
@@ -707,7 +710,7 @@ let DAY_START=360,DAY_END=1380,SNAP=15;
 const COLORS=['leaf','sky','rose','mustard','lavender','clay','teal','slate'];
 const COLNAME={leaf:'Green',sky:'Blue',rose:'Rose',mustard:'Mustard',lavender:'Lavender',clay:'Clay',teal:'Teal',slate:'Slate'};
 const DEFCATS=[{id:'focus',name:'Focus',color:'leaf'},{id:'meeting',name:'Meeting',color:'sky'},{id:'personal',name:'Personal',color:'rose'},{id:'admin',name:'Admin',color:'mustard'}];
-const APP_VER='1.8.0';
+const APP_VER='1.9.0';
 const CFG=window.DAYBLOCKS_CONFIG||{};
 const DURS=[15,30,45,60,90,120,180,240];
 const REPS=[['never','Never'],['daily','Daily'],['weekdays','Weekdays'],['weekly','Weekly']];
@@ -2265,7 +2268,7 @@ function openHelp(){
     <p class="errmsg" id="fb-err" hidden></p>
     <div class="srow"><button class="btn grow" data-a="close" type="button">Close</button><button class="btn leaf grow shc" data-a="send" type="button"><span class="l on">Send</span><span class="l" aria-hidden="true">Sending…</span><span class="l" aria-hidden="true">Sent. Thank you</span></button></div>
     <hr>
-    <div class="hlist"><button type="button" data-a="tour"><span>Replay the tour<small>A 30 second look round</small></span></button><button type="button" data-a="install"><span>Add to home screen<small>Use it like an app</small></span></button><button type="button" data-a="acct"><span>Account and sync<small>${fbUser?'Signed in':'Use it on more than one device'}</small></span></button></div>
+    <div class="hlist"><button type="button" data-a="tour"><span>Replay the tour<small>A one minute look round</small></span></button><button type="button" data-a="install"><span>Add to home screen<small>Use it like an app</small></span></button><button type="button" data-a="acct"><span>Account and sync<small>${fbUser?'Signed in':'Use it on more than one device'}</small></span></button></div>
     <p class="kbd" style="text-align:center">Day Blocks ${APP_VER}</p></div>`);
   const q=s=>ov.querySelector(s),msg=q('#fb-msg'),send=q('[data-a=send]');
   const TYPES={bug:['Bug','What went wrong?','What did you do, what happened, and what did you expect?'],idea:['Idea','What would make it better?','A feature, a change, something that annoys you…'],other:['Other','Your message','Anything else']};
@@ -2350,13 +2353,16 @@ let tour=null;
 function tourSteps(){
   const m=isM();
   const st=[
-    {t:null,eb:'welcome',h:'Plan your day in blocks',p:'A quick look round. It takes about 30 seconds.'},
+    {t:null,eb:'welcome',h:'Plan your day in blocks',p:'A quick look round. It takes about a minute.'},
     {t:'#tl',h:'This is your day',p:m?'Tap an empty slot to add a block. Hold, then drag down to set how long it lasts.':'Click an empty slot to add a block. Press and drag down to set how long it lasts.'},
     {t:()=>{const b=[...layer.querySelectorAll('.blk')];return b.find(x=>{const r=x.getBoundingClientRect(),s=scroller.getBoundingClientRect();return r.top>=s.top&&r.bottom<=s.bottom})||b[0]},h:'Blocks',p:m?'Tick the circle when it is done. Hold to move it, drag the bottom edge to change the length, tap to edit.':'Tick the circle when it is done. Drag to move it, drag the bottom edge to change the length, click to edit.'},
+    {t:null,eb:'open any block',h:'There is more inside',li:['Repeat it every day, weekday or week','Add steps as a checklist; the circle fills as you tick them','Start a focus timer for it','Duplicate it, or set its type and length']},
+    {t:'#cmpBtn',h:'Compact view',p:'Squeeze out the empty time to see your day as a simple list. Tap a free gap to fill it. Tap again for the full timeline.'},
     {t:'#inbox',h:'Inbox',p:m?'Tasks without a time wait here. Hold one and drag it onto the day. Swipe left to delete, right to drop it in the next free slot.':'Tasks without a time wait here. Drag one onto the day, or drag a block back here to take it off the day.'},
     {t:m?'#fab':'#qa',h:'Add fast',p:'Type “Gym 1h at 6pm” and the length and time are picked up for you.'},
-    {t:m?'#dstrip':'.dnav',h:'Other days',p:m?'Tap a day, or swipe the timeline left or right.':'Use the arrows or the ← → keys. Week shows all seven days.'},
-    {t:m?'#tabMore':'#more',h:'Templates and sync',p:'Save a day you like as a template and reuse it. Sign in here to keep your plans the same on every device.'},
+    {t:m?'#dstrip':'.dnav',h:'Other days',p:m?'Tap a day, or swipe the timeline left or right. The Week tab shows all seven days.':'Use the arrows or the ← → keys. Week shows all seven days.'},
+    {t:'#searchBtn',h:'Search and undo',p:'Find any task, past or future. Changed your mind? The arrow next to it undoes your last change.'},
+    {t:m?'#tabMore':'#more',h:'Templates and settings',li:['Day templates: save a day you like (office day, weekend) and drop it onto any day','Block types: colours and a default length for each','Google Calendar: see your blocks there, edit them there','Sign in to keep every device in step']},
     {t:'#helpBtn',h:'Tell us what you think',p:'Found a bug or want a feature? Tap ? and send it in a few seconds.'},
   ];
   if(!isStandalone())st.push({t:null,install:true,eb:'last step',h:'Add it to your home screen',p:''});
@@ -2389,8 +2395,8 @@ function tourGo(i,same){
   if(i<0||i>=steps.length){endTour();return}
   const prev=tour.i;tour.i=i;const s=steps[i],body=el.querySelector('.tbody');
   const fill=()=>{
-    body.innerHTML=(s.eb?'<p class="eyebrow"></p>':'')+'<h3></h3>'+(s.install?installHTML(installPlat()):'<p></p>');
-    if(s.eb)body.querySelector('.eyebrow').textContent=s.eb;body.querySelector('h3').textContent=s.h;if(!s.install)body.querySelector('p:last-child').textContent=s.p;
+    body.innerHTML=(s.eb?'<p class="eyebrow"></p>':'')+'<h3></h3>'+(s.install?installHTML(installPlat()):s.li?'<ul class="tlist"></ul>':'<p></p>');
+    if(s.eb)body.querySelector('.eyebrow').textContent=s.eb;body.querySelector('h3').textContent=s.h;if(s.li)s.li.forEach(x=>{const l=document.createElement('li');l.textContent=x;body.querySelector('.tlist').append(l)});else if(!s.install)body.querySelector('p:last-child').textContent=s.p;
     const nx=el.querySelector('[data-t=next]'),last=i===steps.length-1;
     nx.textContent=last?(s.install?'Later':'Done'):i===0?'Start':'Next';
     el.querySelector('[data-t=back]').hidden=i===0;el.querySelector('[data-t=skip]').hidden=last;
