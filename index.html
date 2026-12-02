@@ -710,7 +710,7 @@ let DAY_START=360,DAY_END=1380,SNAP=15;
 const COLORS=['leaf','sky','rose','mustard','lavender','clay','teal','slate'];
 const COLNAME={leaf:'Green',sky:'Blue',rose:'Rose',mustard:'Mustard',lavender:'Lavender',clay:'Clay',teal:'Teal',slate:'Slate'};
 const DEFCATS=[{id:'focus',name:'Focus',color:'leaf'},{id:'meeting',name:'Meeting',color:'sky'},{id:'personal',name:'Personal',color:'rose'},{id:'admin',name:'Admin',color:'mustard'}];
-const APP_VER='1.9.0';
+const APP_VER='1.9.1';
 const CFG=window.DAYBLOCKS_CONFIG||{};
 const DURS=[15,30,45,60,90,120,180,240];
 const REPS=[['never','Never'],['daily','Daily'],['weekdays','Weekdays'],['weekly','Weekly']];
@@ -2365,7 +2365,9 @@ function tourSteps(){
     {t:m?'#tabMore':'#more',h:'Templates and settings',li:['Day templates: save a day you like (office day, weekend) and drop it onto any day','Block types: colours and a default length for each','Google Calendar: see your blocks there, edit them there','Sign in to keep every device in step']},
     {t:'#helpBtn',h:'Tell us what you think',p:'Found a bug or want a feature? Tap ? and send it in a few seconds.'},
   ];
-  if(!isStandalone())st.push({t:null,install:true,eb:'last step',h:'Add it to your home screen',p:''});
+  const inst=!isStandalone(),sign=CFG.firebase&&!fbUser&&!(inst&&isIOS());
+  if(inst)st.push({t:null,install:true,eb:sign?'nearly done':'last step',h:'Add it to your home screen',p:''});
+  if(sign)st.push({t:null,signin:true,eb:'last step',h:'Keep your plans safe',p:'Sign in with Google or email to back up your plans and see them on any device. It is free, and you can do it later from More.'});
   return st;
 }
 function startTour(){
@@ -2380,7 +2382,8 @@ function startTour(){
   el.addEventListener('click',async e=>{
     const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
     if(k==='skip')endTour();else if(k==='back')tourGo(tour.i-1);
-    else if(k==='inst'){if(await doInstall())endTour();else tourGo(tour.i,true)}
+    else if(k==='inst'){if(await doInstall()&&tour.i>=tour.steps.length-1)endTour();else tourGo(tour.i,true)}
+    else if(k==='acct'){endTour(true);setTimeout(openAccount,320)}
     else if(k==='next'){if(tour.i>=tour.steps.length-1)endTour();else tourGo(tour.i+1)}
   });
   el.addEventListener('keydown',e=>{if(e.key==='Escape')endTour();else if(e.key==='ArrowRight')el.querySelector('[data-t=next]').click();else if(e.key==='ArrowLeft'&&tour.i>0)tourGo(tour.i-1)});
@@ -2398,12 +2401,14 @@ function tourGo(i,same){
     body.innerHTML=(s.eb?'<p class="eyebrow"></p>':'')+'<h3></h3>'+(s.install?installHTML(installPlat()):s.li?'<ul class="tlist"></ul>':'<p></p>');
     if(s.eb)body.querySelector('.eyebrow').textContent=s.eb;body.querySelector('h3').textContent=s.h;if(s.li)s.li.forEach(x=>{const l=document.createElement('li');l.textContent=x;body.querySelector('.tlist').append(l)});else if(!s.install)body.querySelector('p:last-child').textContent=s.p;
     const nx=el.querySelector('[data-t=next]'),last=i===steps.length-1;
-    nx.textContent=last?(s.install?'Later':'Done'):i===0?'Start':'Next';
+    nx.textContent=last?(s.install?'Later':s.signin?'Maybe later':'Done'):i===0?'Start':'Next';
     el.querySelector('[data-t=back]').hidden=i===0;el.querySelector('[data-t=skip]').hidden=last;
     let ib=el.querySelector('[data-t=inst]');
+    let ab=el.querySelector('[data-t=acct]');if(ab&&!s.signin)ab.remove();
     if(s.install&&deferredInstall&&!isStandalone()){if(!ib){ib=document.createElement('button');ib.type='button';ib.className='btn leaf';ib.dataset.t='inst';ib.textContent='Install';nx.after(ib)}nx.classList.remove('leaf')}
+    else if(s.signin){if(ib)ib.remove();if(!ab){ab=document.createElement('button');ab.type='button';ab.className='btn leaf';ab.dataset.t='acct';ab.textContent='Sign in';nx.after(ab)}nx.classList.remove('leaf')}
     else{if(ib)ib.remove();nx.classList.add('leaf')}
-    if(s.install&&!deferredInstall)nx.textContent='Done';
+    if(s.install&&!deferredInstall)nx.textContent=last?'Done':'Next';
     [...el.querySelectorAll('.tdots i')].forEach((d,k)=>d.className=k<i?'d':k===i?'c':'');
   };
   const tg=tourTarget(s);
