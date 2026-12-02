@@ -294,7 +294,7 @@ html,button,a,input,select,label,.pill,.dp,.agr,.card,.blk,summary{touch-action:
 @media (hover:hover){.ovbtn:hover{background:var(--error);color:var(--on-error)}}
 .blk.flash{animation:flash 1.2s var(--out) 2}
 @keyframes flash{0%,100%{box-shadow:var(--shadow-sm)}40%{box-shadow:0 0 0 3px var(--error)}}
-.sheet.ed .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sheet .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dtog{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px 0 8px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);font:600 13px/1 var(--body);transition:background-color .3s var(--smooth),color .3s var(--smooth),border-color .3s var(--smooth)}
 .dtog .svg{width:18px;height:18px}
 .dtog[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary);color:var(--text)}
@@ -474,6 +474,23 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 .addc{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:44px;min-width:44px;min-height:44px;padding:0;align-self:center;border-radius:12px;border:1.5px dashed var(--line-strong);background:transparent;color:var(--muted);font:600 13px/1 var(--body)}
 .addc .svg{width:18px;height:18px}
 .pnote{font-size:13px;color:var(--muted)}
+.dhide{position:absolute!important;width:1px!important;min-height:0!important;height:1px;padding:0!important;border:0!important;opacity:0;pointer-events:none;flex:none!important}
+#sh-days .pill{min-height:38px;padding:0 11px}
+#sh-days .dpk{border-style:dashed}#sh-days .dpk[aria-pressed=true]{border-style:solid}
+/* shorter More sheet on phones */
+@media (max-width:700px){
+  .sheet .hlist{display:grid;grid-template-columns:1fr 1fr}
+  .sheet .hlist button{min-height:46px;padding:0 12px;font-size:13px}
+  .sheet .hlist button+button{border-top:0}
+  .sheet .hlist button:nth-child(n+3){border-top:1px solid var(--line)}
+  .sheet .hlist button:nth-child(even){border-left:1px solid var(--line)}
+  .sheet .hlist button small{display:none}
+  .sheet .hlist button:last-child:nth-child(odd){grid-column:1/-1}
+  .tplbtn{min-height:48px}.tplbtn small{display:none}
+  .acc summary{min-height:44px}
+  .sheet:not(.ed){gap:10px;padding:16px}
+}
+
 /* one-screen task sheet on phones */
 .mrow{display:flex;align-items:center;gap:8px}
 .mrow .mtog{flex:1}
@@ -731,7 +748,7 @@ let DAY_START=360,DAY_END=1380,SNAP=15;
 const COLORS=['leaf','sky','rose','mustard','lavender','clay','teal','slate'];
 const COLNAME={leaf:'Green',sky:'Blue',rose:'Rose',mustard:'Mustard',lavender:'Lavender',clay:'Clay',teal:'Teal',slate:'Slate'};
 const DEFCATS=[{id:'focus',name:'Focus',color:'leaf'},{id:'meeting',name:'Meeting',color:'sky'},{id:'personal',name:'Personal',color:'rose'},{id:'admin',name:'Admin',color:'mustard'}];
-const APP_VER='1.10.0';
+const APP_VER='1.11.0';
 const CFG=window.DAYBLOCKS_CONFIG||{};
 const DURS=[15,30,45,60,90,120,180,240];
 const REPS=[['never','Never'],['daily','Daily'],['weekdays','Weekdays'],['weekly','Weekly']];
@@ -1378,7 +1395,8 @@ function openSheet(task,def){
     <div class="hrow"><h3>${isNew?'New task':'Edit task'}</h3>${isNew?'':`<button class="dtog" type="button" data-a="done" aria-pressed="false">${CHECK}<span>Done</span></button>`}</div>
     <div class="sbody">
     <div class="er"><label for="sh-title">What</label><div class="ef"><input id="sh-title" maxlength="120" placeholder="${isNew?'Try: Gym 1h at 6pm':'Task, meeting or activity'}" autocomplete="off"><p class="kbd" id="sh-nl" hidden></p><p class="errmsg" id="sh-err" hidden>Give it a name first.</p></div></div>
-    <div class="er when"><label for="sh-date">When</label><div class="ef wh"><input id="sh-date" type="date" aria-label="Day"><input id="sh-time" type="time" step="900" aria-label="Start time (blank = inbox)" title="Blank = inbox"><button class="pill" type="button" data-a="free" title="Next free slot" aria-label="Next free slot">Free</button><button class="pill" type="button" data-a="now" aria-label="Start now">Now</button></div></div>
+    <div class="er"><span class="lbl">Day</span><div class="ef"><div class="pills sc" id="sh-days"></div></div></div>
+    <div class="er when"><label for="sh-time">Time</label><div class="ef wh"><input id="sh-date" type="date" aria-label="Pick a day" tabindex="-1" class="dhide"><input id="sh-time" type="time" step="900" aria-label="Start time (blank = inbox)" title="Blank = inbox"><button class="pill" type="button" data-a="free" title="Next free slot" aria-label="Next free slot">Free</button><button class="pill" type="button" data-a="now" aria-label="Start now">Now</button></div></div>
     <div class="er"><span class="lbl">Length</span><div class="ef"><div class="pills sc" id="sh-dur"></div></div></div>
     <div class="er"><span class="lbl">Type</span><div class="ef"><div class="pills sc" id="sh-cat"></div></div></div>
     <div class="er" id="sh-stepr"><span class="lbl">Steps</span><div class="ef"><div class="steps" id="sh-steps"></div><form class="stepadd" id="sh-stepf" autocomplete="off"><input id="sh-step" maxlength="120" placeholder="Add a step" enterkeyhint="done" aria-label="Add a step"><button class="btn" type="submit" aria-label="Add step">+</button></form></div></div>
@@ -1394,7 +1412,17 @@ function openSheet(task,def){
   const q=s=>ov.querySelector(s);
   const setMore=on=>{const box=q('#sh-more'),tg=q('.mtog');const open=on===undefined?box.hidden:on;box.hidden=!open;tg.setAttribute('aria-expanded',String(open));tg.firstChild.textContent=open?'Fewer options':'More options'+(!open&&(t.note||t.repeat!=='never')?' · note or repeat set':'');
     if(open)requestAnimationFrame(()=>box.scrollIntoView({block:'nearest',behavior:'smooth'}))};
-  q('#sh-title').value=t.title;q('#sh-date').value=t.date||curDate;q('#sh-time').value=t.start!=null?hhmm(t.start):'';q('#sh-note').value=t.note||'';
+  q('#sh-title').value=t.title;q('#sh-date').value=t.date||curDate;
+  const paintDays=()=>{const h=q('#sh-days'),di=q('#sh-date'),v=di.value||curDate,td=todayStr(),list=[0,1,2,3,4,5,6].map(k=>addDays(td,k));
+    const lab=d=>d===td?'Today':d===addDays(td,1)?'Tmrw':pd(d).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
+    h.innerHTML='';list.forEach(d=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=lab(d);b.setAttribute('aria-pressed',String(d===v));
+      b.setAttribute('aria-label',pd(d).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}));b.onclick=()=>{di.value=d;buzz(4);paintDays()};h.append(b)});
+    const other=!list.includes(v),pk=document.createElement('button');pk.type='button';pk.className='pill dpk';pk.setAttribute('aria-pressed',String(other));
+    pk.textContent=other?pd(v).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:v.slice(0,4)===td.slice(0,4)?undefined:'numeric'}):'Pick…';pk.setAttribute('aria-label','Pick another day');
+    pk.onclick=()=>{try{di.showPicker()}catch(e){di.style.pointerEvents='auto';di.focus();di.click()}};h.append(pk);
+    const on=h.querySelector('[aria-pressed=true]');if(on)requestAnimationFrame(()=>{h.scrollLeft=Math.max(0,on.offsetLeft-h.clientWidth/2+on.offsetWidth/2)})};
+  q('#sh-date').addEventListener('change',paintDays);paintDays();
+  ov.addEventListener('click',e=>{if(e.target.closest('[data-a=now],[data-a=tom]'))setTimeout(paintDays)});q('#sh-time').value=t.start!=null?hhmm(t.start):'';q('#sh-note').value=t.note||'';
   let durTouched=!isNew,timeTouched=!isNew;   // typed "30m" / "at 3pm" only fills what you have not set yourself
   const nlHint=()=>{if(!isNew)return;const v=q('#sh-title').value.trim(),h=q('#sh-nl');if(!v){h.hidden=true;return}
     const p=parseQuick(v),bits=[];if(p.dur&&!durTouched)bits.push(fd(p.dur));if(p.start!=null&&!timeTouched)bits.push(fmt(p.start));
@@ -1856,8 +1884,7 @@ function openMore(){
   closeSheet();
   const theme=document.documentElement.dataset.theme||'auto';
   const ov=mkOverlay(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Day tools and settings">
-    <h3>More</h3>
-    <button class="acct" data-a="acct" type="button" style="align-self:flex-start;min-height:44px"><span class="av"></span><span class="at"></span></button>
+    <div class="hrow"><h3>More</h3><button class="acct" data-a="acct" type="button" style="min-height:44px;max-width:62%"><span class="av"></span><span class="at"></span></button></div>
     <button class="btn leaf tplbtn" data-a="tpls" type="button">Day templates<small>Office day, weekend, WFH… save a day and add it to any day</small></button>
     <div class="srow two"><button class="btn" data-a="roll">Roll over unfinished</button><button class="btn danger shc" data-a="clear" type="button"><span class="l on">Clear this day</span><span class="l" aria-hidden="true">Tap again to clear</span></button></div>
     <div class="accs">
