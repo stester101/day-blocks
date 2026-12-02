@@ -491,6 +491,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 .crow.live .cbody{box-shadow:0 0 0 2px var(--primary)}
 .cgap{display:flex;align-items:center;min-height:var(--h,20px);margin-left:58px;padding:0 10px;border:0;border-left:2px dashed var(--line-strong);background:none;color:var(--muted);font:400 11px/14px var(--mono);text-align:left;border-radius:0}
 .cgap:active{background:var(--sunken)}
+.cgap.gone{opacity:.55;--h:14px!important}
 .cnow{display:flex;align-items:center;gap:8px;margin:2px 0 2px 50px;color:var(--error);font:600 11px/14px var(--mono)}
 .cnow i{width:8px;height:8px;border-radius:50%;background:var(--error);flex:none}
 .cnow span{flex:none}
@@ -710,7 +711,7 @@ let DAY_START=360,DAY_END=1380,SNAP=15;
 const COLORS=['leaf','sky','rose','mustard','lavender','clay','teal','slate'];
 const COLNAME={leaf:'Green',sky:'Blue',rose:'Rose',mustard:'Mustard',lavender:'Lavender',clay:'Clay',teal:'Teal',slate:'Slate'};
 const DEFCATS=[{id:'focus',name:'Focus',color:'leaf'},{id:'meeting',name:'Meeting',color:'sky'},{id:'personal',name:'Personal',color:'rose'},{id:'admin',name:'Admin',color:'mustard'}];
-const APP_VER='1.9.1';
+const APP_VER='1.9.2';
 const CFG=window.DAYBLOCKS_CONFIG||{};
 const DURS=[15,30,45,60,90,120,180,240];
 const REPS=[['never','Never'],['daily','Daily'],['weekdays','Weekdays'],['weekly','Weekly']];
@@ -846,7 +847,9 @@ function dayStats(date){
   const iv=items.filter(visible).map(t=>[t.start,Math.min(DAY_END,t.start+t.dur)]).sort((a,b)=>a[0]-b[0]);
   let u=0,end=-1,ov=0;
   iv.forEach(([s,e])=>{if(s<end){ov++;if(e>end){u+=e-end;end=e}}else{u+=e-s;end=e}});
-  return {items,planned:u,free:DAY_END-DAY_START-u,ov,done:items.filter(t=>t.done).length,hid:items.length-iv.length};
+  const td=todayStr(),from=date<td?DAY_END:date===td?clamp(nowMin(),DAY_START,DAY_END):DAY_START;
+  let busy=0,e2=from;iv.forEach(([s,e])=>{const a=Math.max(s,e2);if(e>a){busy+=e-a;e2=e}});
+  return {items,planned:u,free:Math.max(0,DAY_END-from-busy),past:date<td,ov,done:items.filter(t=>t.done).length,hid:items.length-iv.length};
 }
 
 /* tap "N overlaps": jump to each clash in turn and flash the two blocks */
@@ -871,7 +874,8 @@ function renderHeader(){
     $('#dayTitle').textContent=d.toLocaleDateString('en-GB',{weekday:'long'});
     $('#eyebrow').textContent=(isT?'today · ':'')+(isM()?'':'week '+isoWeek(d)+' · ')+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
     const sm=$('#summary');
-    sm.textContent=st.items.length?`${st.items.length} block${st.items.length>1?'s':''} · ${fd(st.planned)}${isM()?'':' planned'} · ${fd(Math.max(0,st.free))} free`:isM()?'free all day':'nothing planned yet · '+fd(DAY_END-DAY_START)+' free';
+    const fr=st.past||!st.free?'':fd(st.free)+' free'+(isT?' left':'');
+    sm.textContent=st.items.length?`${st.items.length} block${st.items.length>1?'s':''} · ${fd(st.planned)}${isM()?'':' planned'}${fr?' · '+fr:''}`:st.past?'nothing planned':isT?(isM()?'':'nothing planned yet · ')+(fr||'day over'):isM()?'free all day':'nothing planned yet · '+fr;
     const ex=(st.done?` · ${st.done} done`:'')+(st.hid?` · ${st.hid} outside hours`:'');
     if(ex){const x=document.createElement('span');x.className='x';x.textContent=ex;sm.append(x)}
     if(st.ov){const ob=document.createElement('button');ob.type='button';ob.className='ovbtn';ob.textContent=`${st.ov} overlap${st.ov>1?'s':''}`;ob.title='Show the clash';ob.onclick=showOverlap;sm.append(ob)}
@@ -1722,7 +1726,8 @@ function renderCompact(){
   const gap=(a,b)=>{if(b-a<10)return;
     if(isT&&!nowDone&&now>=a&&now<b){if(now-a>=10)gap(a,now);nowLine();if(b-now>=10)gap(now,b);return}
     const g=document.createElement('button');g.type='button';g.className='cgap';g.style.setProperty('--h',Math.min(44,14+Math.sqrt(b-a)*2)+'px');
-    g.innerHTML='<span></span>';g.querySelector('span').textContent=fd(b-a)+' free · '+fmt(a)+'–'+fmt(b);
+    const gone=curDate<todayStr()||(isT&&b<=now);if(gone)g.classList.add('gone');
+    g.innerHTML='<span></span>';g.querySelector('span').textContent=(gone?'':fd(b-a)+' free · ')+fmt(a)+'–'+fmt(b);
     g.setAttribute('aria-label','Add a block at '+fmt(a));g.onclick=()=>openSheet(null,{date:curDate,start:Math.ceil(a/SNAP)*SNAP});cd.append(g)};
   items.forEach(t=>{
     if(t.start>at)gap(at,t.start);
@@ -2083,7 +2088,7 @@ async function setAwake(on){
   catch(e){awakeOn=false;toast('Keep screen on is not available in this browser')}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&awakeOn)setAwake(true)});
-setInterval(()=>{if(view==='day'){updNow();updNext()}},30000);
+setInterval(()=>{if(view==='day'){updNow();updNext();if(curDate===todayStr())renderHeader()}},30000);
 
 /* ---------- account + cross-device sync (Firebase: Google or email sign-in; local-only until signed in) ---------- */
 let syncNow=()=>{};
