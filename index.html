@@ -474,6 +474,25 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 .addc{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:44px;min-width:44px;min-height:44px;padding:0;align-self:center;border-radius:12px;border:1.5px dashed var(--line-strong);background:transparent;color:var(--muted);font:600 13px/1 var(--body)}
 .addc .svg{width:18px;height:18px}
 .pnote{font-size:13px;color:var(--muted)}
+/* one-screen task sheet on phones */
+.mrow{display:flex;align-items:center;gap:8px}
+.mrow .mtog{flex:1}
+.stepb{min-height:36px!important;padding:0 12px;font-size:12px;color:var(--muted);border-style:dashed}
+.tc .ti{display:none}
+@media (max-width:700px){
+  .sheet.ed{gap:8px;padding:12px 14px}
+  .sheet.ed .er{grid-template-columns:minmax(0,1fr)}
+  .sheet.ed .er>label,.sheet.ed .er>.lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .sheet.ed .er{position:relative}
+  .ed #sh-dur .pill{padding:0 11px}
+  .ed #sh-cat{gap:6px}
+  .ed #sh-cat .tc{min-width:40px;padding:0 10px;justify-content:center;display:inline-flex;align-items:center;transition:padding .3s var(--spring),background-color .3s var(--smooth)}
+  .ed #sh-cat .tc .ti{display:inline}.ed #sh-cat .tc .tn{display:none}
+  .ed #sh-cat .tc[aria-pressed=true] .ti{display:none}.ed #sh-cat .tc[aria-pressed=true] .tn{display:inline}
+  .ed #sh-cat .tc[aria-pressed=true]{padding:0 14px}
+  .ed .stepadd input,.ed .stepadd .btn{min-height:38px}
+}
+
 #tl.cmp #scroller,#tl.cmp #nowbtn{display:none!important}
 .cmpb{position:absolute;top:8px;right:8px;z-index:8;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px 0 10px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);font:600 12px/1 var(--body);box-shadow:var(--shadow-sm,0 1px 3px rgba(0,0,0,.12));transition:transform .2s var(--spring),background-color .25s var(--smooth)}
 .cmpb .svg{width:16px;height:16px;transition:transform .35s var(--spring)}
@@ -529,7 +548,7 @@ hr{border:0;border-top:1px solid var(--line);margin:2px 0;width:100%}
 #fab{transition:transform .35s var(--spring),opacity .25s var(--smooth)}
 #fab.tuck{transform:translateY(24px) scale(.6);opacity:0;pointer-events:none}
 
-.dempty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(300px,calc(100% - 48px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center;animation:pop .45s var(--spring)}
+.dempty{position:absolute;inset:0;margin:auto;height:fit-content;z-index:6;width:min(300px,calc(100% - 48px));background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center;animation:pop .45s var(--spring)}
 .dempty h4{margin:0 24px;font:600 17px/22px var(--display)}
 .dempty p{margin:0;font-size:13px;color:var(--muted)}
 .dempty .btn{width:100%}
@@ -646,8 +665,9 @@ body[data-edge="r"] #tl::after{right:0;transform:scaleX(-1)}
 .isteps .ic svg{width:16px;height:16px}
 .platf{display:flex;gap:6px}
 #toast{width:max-content}
-#upd{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:450;background:var(--surface);border:1px solid var(--primary);color:var(--text);border-radius:999px;padding:4px 4px 4px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);animation:pop .4s var(--spring)}
+#upd{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);top:max(12px,env(safe-area-inset-top,0px));z-index:450;background:var(--surface);border:1px solid var(--primary);color:var(--text);border-radius:999px;padding:4px 4px 4px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);animation:pop .4s var(--spring)}
 #upd button{min-height:36px;border-radius:999px;padding:0 14px}
+body:has(.ov) #upd,body:has(.tour) #upd{display:none}
 @media (max-width:700px){
   #sync{display:none}
   .helpb{width:40px;min-width:40px;min-height:40px}
@@ -711,7 +731,7 @@ let DAY_START=360,DAY_END=1380,SNAP=15;
 const COLORS=['leaf','sky','rose','mustard','lavender','clay','teal','slate'];
 const COLNAME={leaf:'Green',sky:'Blue',rose:'Rose',mustard:'Mustard',lavender:'Lavender',clay:'Clay',teal:'Teal',slate:'Slate'};
 const DEFCATS=[{id:'focus',name:'Focus',color:'leaf'},{id:'meeting',name:'Meeting',color:'sky'},{id:'personal',name:'Personal',color:'rose'},{id:'admin',name:'Admin',color:'mustard'}];
-const APP_VER='1.9.2';
+const APP_VER='1.10.0';
 const CFG=window.DAYBLOCKS_CONFIG||{};
 const DURS=[15,30,45,60,90,120,180,240];
 const REPS=[['never','Never'],['daily','Daily'],['weekdays','Weekdays'],['weekly','Weekly']];
@@ -1361,8 +1381,8 @@ function openSheet(task,def){
     <div class="er when"><label for="sh-date">When</label><div class="ef wh"><input id="sh-date" type="date" aria-label="Day"><input id="sh-time" type="time" step="900" aria-label="Start time (blank = inbox)" title="Blank = inbox"><button class="pill" type="button" data-a="free" title="Next free slot" aria-label="Next free slot">Free</button><button class="pill" type="button" data-a="now" aria-label="Start now">Now</button></div></div>
     <div class="er"><span class="lbl">Length</span><div class="ef"><div class="pills sc" id="sh-dur"></div></div></div>
     <div class="er"><span class="lbl">Type</span><div class="ef"><div class="pills sc" id="sh-cat"></div></div></div>
-    <div class="er"><span class="lbl">Steps</span><div class="ef"><div class="steps" id="sh-steps"></div><form class="stepadd" id="sh-stepf" autocomplete="off"><input id="sh-step" maxlength="120" placeholder="Add a step" enterkeyhint="done" aria-label="Add a step"><button class="btn" type="submit" aria-label="Add step">+</button></form></div></div>
-    <button class="mtog" type="button" data-a="more" aria-expanded="false"><span>More options</span><svg class="svg" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="er" id="sh-stepr"><span class="lbl">Steps</span><div class="ef"><div class="steps" id="sh-steps"></div><form class="stepadd" id="sh-stepf" autocomplete="off"><input id="sh-step" maxlength="120" placeholder="Add a step" enterkeyhint="done" aria-label="Add a step"><button class="btn" type="submit" aria-label="Add step">+</button></form></div></div>
+    <div class="mrow"><button class="pill stepb" type="button" id="sh-stepb">+ Checklist</button><button class="mtog" type="button" data-a="more" aria-expanded="false"><span>More options</span><svg class="svg" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
     <div class="mbox" id="sh-more" hidden>
     <div class="er"><span class="lbl">Repeat</span><div class="ef"><div class="pills sc" id="sh-rep"></div>${task&&task.routineId?'<p class="kbd">Edits here change this day only. Changing Repeat applies to days not yet created.</p>':''}</div></div>
     <div class="er"><label for="sh-note">Note</label><div class="ef"><input id="sh-note" maxlength="500" placeholder="Details, links, room"></div></div>
@@ -1381,11 +1401,15 @@ function openSheet(task,def){
     if(!bits.length){h.hidden=true;return}h.hidden=false;h.textContent='→ '+p.title+' · '+bits.join(' · ')};
   q('#sh-title').addEventListener('input',()=>{q('#sh-err').hidden=true;nlHint()});
   q('#sh-time').addEventListener('input',()=>{timeTouched=true;nlHint()});
-  const paintDur=()=>pills(q('#sh-dur'),[...new Set([...DURS,t.dur])].sort((a,b)=>a-b),t.dur,fd,v=>{t.dur=v;durTouched=true;nlHint()});paintDur();
+  const sd=m=>m<60?m+'m':m%30===0?(m/60)+'h':fd(m);
+  const paintDur=()=>pills(q('#sh-dur'),[...new Set([...DURS,t.dur])].sort((a,b)=>a-b),t.dur,sd,v=>{t.dur=v;durTouched=true;nlHint()});paintDur();
   pills(q('#sh-rep'),REPS.map(r=>r[0]),t.repeat,k=>REPS.find(r=>r[0]===k)[1],v=>t.repeat=v);
   const paintCats=()=>{t.cat=catOf(t.cat).id;
     pills(q('#sh-cat'),S.cats.map(c=>c.id),t.cat,id=>catOf(id).name,v=>{t.cat=v;const cd=catOf(v).dur;if(isNew&&!durTouched&&cd){t.dur=cd;paintDur();nlHint()}});
-    [...q('#sh-cat').children].forEach((b,i)=>b.classList.add('tc','k-'+S.cats[i].color))};
+    const ini=S.cats.map(c=>(c.name||'?').trim());
+    const ab=ini.map((n,i)=>{let k=1;while(k<3&&ini.some((m,j)=>j!==i&&m.slice(0,k).toLowerCase()===n.slice(0,k).toLowerCase()))k++;return n.slice(0,k)});
+    [...q('#sh-cat').children].forEach((b,i)=>{b.classList.add('tc','k-'+S.cats[i].color);const n=S.cats[i].name;b.setAttribute('aria-label',n);b.title=n;
+      b.innerHTML='<span class="ti"></span><span class="tn"></span>';b.firstChild.textContent=ab[i];b.lastChild.textContent=n})};
   paintCats();document.addEventListener('types',()=>{if(ov.isConnected)paintCats()});
   t.items=(t.items||[]).map(x=>({...x}));
   const paintSteps=()=>{const h=q('#sh-steps');h.innerHTML='';
@@ -1398,6 +1422,8 @@ function openSheet(task,def){
     const n=t.items.length,d=t.items.filter(x=>x.d).length;h.dataset.c=n?d+'/'+n:''};
   q('#sh-stepf').addEventListener('submit',e=>{e.preventDefault();const i=q('#sh-step'),v=i.value.trim();if(!v)return;t.items.push({id:uid(),t:v,d:false});i.value='';paintSteps();i.focus()});
   paintSteps();
+  const stepUI=()=>{const has=t.items.length>0||q('#sh-stepr')._open;q('#sh-stepr').hidden=!has;q('#sh-stepb').hidden=has};stepUI();
+  q('#sh-stepb').onclick=()=>{q('#sh-stepr')._open=true;stepUI();q('#sh-step').focus()};
   const doneBtn=q('[data-a=done]');
   const paintDone=()=>{if(doneBtn){doneBtn.setAttribute('aria-pressed',String(!!t.done));doneBtn.querySelector('span').textContent=t.done?'Done':'Mark done'}};paintDone();
   if(!task||task.date!==todayStr()||task.start==null){const f=q('[data-a=focus]');if(f)f.hidden=true}
